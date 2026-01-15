@@ -1,0 +1,93 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+
+--// GUI
+local gui = Instance.new("ScreenGui")
+gui.Name = "NoClipGUI"
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 300, 0, 150)
+frame.Position = UDim2.new(0.5, -150, 0.5, -75)
+frame.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+frame.Parent = gui
+frame.Active = true
+frame.Draggable = true
+
+--// TÍTULO
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 30)
+title.BackgroundTransparency = 1
+title.Text = "NO CLIP"
+title.TextColor3 = Color3.new(1,1,1)
+title.TextScaled = true
+title.Font = Enum.Font.GothamBold
+title.Parent = frame
+
+--// BOTÓN CERRAR
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 30, 0, 30)
+closeBtn.Position = UDim2.new(1, -30, 0, 0)
+closeBtn.Text = "X"
+closeBtn.TextScaled = true
+closeBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+closeBtn.Parent = frame
+
+--// BOTÓN MINIMIZAR
+local minBtn = Instance.new("TextButton")
+minBtn.Size = UDim2.new(0, 30, 0, 30)
+minBtn.Position = UDim2.new(1, -60, 0, 0)
+minBtn.Text = "-"
+minBtn.TextScaled = true
+minBtn.BackgroundColor3 = Color3.fromRGB(200, 200, 0)
+minBtn.Parent = frame
+
+--// BOTÓN NO CLIP
+local noclipBtn = Instance.new("TextButton")
+noclipBtn.Size = UDim2.new(0.8, 0, 0, 40)
+noclipBtn.Position = UDim2.new(0.1, 0, 0.5, -20)
+noclipBtn.Text = "NO CLIP: OFF"
+noclipBtn.TextScaled = true
+noclipBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+noclipBtn.TextColor3 = Color3.new(1,1,1)
+noclipBtn.Parent = frame
+
+--// FUNCIONALIDAD CERRAR / MINIMIZAR
+closeBtn.MouseButton1Click:Connect(function()
+	gui:Destroy()
+end)
+
+local minimized = false
+minBtn.MouseButton1Click:Connect(function()
+	minimized = not minimized
+	noclipBtn.Visible = not minimized
+	frame.Size = minimized and UDim2.new(0, 300, 0, 30) or UDim2.new(0, 300, 0, 150)
+end)
+
+--// NO CLIP
+local noclip = false
+noclipBtn.MouseButton1Click:Connect(function()
+	noclip = not noclip
+	noclipBtn.Text = noclip and "NO CLIP: ON" or "NO CLIP: OFF"
+end)
+
+RunService.Stepped:Connect(function()
+	if noclip and character then
+		for _, part in pairs(character:GetDescendants()) do
+			if part:IsA("BasePart") then
+				part.CanCollide = false
+			end
+		end
+	end
+end)
+
+--// EFECTO RAINBOW
+local hue = 0
+RunService.RenderStepped:Connect(function()
+	hue = (hue + 0.005) % 1
+	local color = Color3.fromHSV(hue, 1, 1)
+	frame.BackgroundColor3 = color
+	noclipBtn.BackgroundColor3 = color
+end)
